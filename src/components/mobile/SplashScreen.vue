@@ -9,9 +9,10 @@
       aria-modal="true"
       aria-label="开屏"
     >
-      <div class="splash-screen__veil" aria-hidden="true"></div>
-      <div ref="stageEl" class="splash-screen__stage">
+      <div class="splash-screen__veil" aria-hidden="true">
         <img class="icon-deco icon-deco--outer" src="@/assets/images/splash/mobile/3.svg" alt="" />
+      </div>
+      <div ref="stageEl" class="splash-screen__stage">
         <img class="icon-deco icon-deco--mid" src="@/assets/images/splash/mobile/2.svg" alt="" />
         <img class="icon-deco icon-deco--inner" src="@/assets/images/splash/mobile/1.svg" alt="" />
         <img class="icon-logo" src="@/assets/images/gif/4.svg" alt="" />
@@ -48,7 +49,7 @@ import { nextTick, onBeforeUnmount, onMounted, ref } from 'vue'
 
 const emit = defineEmits(['done'])
 
-const DURATION_MS = 2000
+const DURATION_MS = 2500
 const LEAVE_MS = 220
 const THEME_COLOR = '#efedea'
 const STAGE_WIDTH = 375
@@ -166,22 +167,22 @@ onBeforeUnmount(() => {
 </script>
 
 <style lang="scss" scoped>
-$stage-duration: 1s;
-$stage-ease: cubic-bezier(0.33, 0, 0.2, 1);
+$enter: 0.8s;
+$stage-ease: cubic-bezier(0.22, 0.8, 0.32, 1);
+$outer-enter: 1.05s;
+$outer-ease: cubic-bezier(0.33, 0.15, 0.2, 1);
 $stage-1-delay: 0s;
-$stage-2-delay: 0.18s;
-$stage-3-delay: 0.36s;
-$stage-4-delay: 0.58s;
-$stage-5-delay: 0.78s;
-$rise: 36PX;
+$stage-2-delay: 0.08s;
+$stage-3-delay: 0.4s;
+$stage-4-delay: 0.72s;
+$stage-5-delay: 1.04s;
+$rise: 56PX;
+$outer-rise: 120PX;
 
 @keyframes splash-rise {
   0% {
     opacity: 0;
     transform: translate3d(0, $rise, 0);
-  }
-  40% {
-    opacity: 1;
   }
   100% {
     opacity: 1;
@@ -189,13 +190,10 @@ $rise: 36PX;
   }
 }
 
-@keyframes splash-fade-up {
+@keyframes splash-rise-outer {
   0% {
     opacity: 0;
-    transform: translate3d(0, 12PX, 0);
-  }
-  45% {
-    opacity: 1;
+    transform: translate3d(0, $outer-rise, 0);
   }
   100% {
     opacity: 1;
@@ -249,6 +247,15 @@ $rise: 36PX;
   transition: opacity 0.22s ease;
 }
 
+.icon-deco--outer {
+  left: -2PX;
+  bottom: 0;
+  width: calc(100% + 4PX);
+  height: auto;
+  aspect-ratio: 1062.99 / 797.69;
+  animation: splash-rise-outer $outer-enter $outer-ease $stage-1-delay both;
+}
+
 .splash-screen__stage {
   position: relative;
   z-index: 1;
@@ -268,20 +275,12 @@ $rise: 36PX;
   will-change: transform, opacity;
 }
 
-.icon-deco--outer {
-  left: 0;
-  bottom: 0;
-  width: 375PX;
-  height: 281.4PX;
-  animation: splash-rise $stage-duration $stage-ease $stage-1-delay both;
-}
-
 .icon-deco--mid {
   left: 54.4PX;
   top: 339.1PX;
   width: 266.2PX;
   height: 169.7PX;
-  animation: splash-rise $stage-duration $stage-ease $stage-2-delay both;
+  animation: splash-rise $enter $stage-ease $stage-2-delay both;
 }
 
 .icon-deco--inner {
@@ -289,7 +288,7 @@ $rise: 36PX;
   top: 279.2PX;
   width: 189.4PX;
   height: 120.7PX;
-  animation: splash-rise $stage-duration $stage-ease $stage-3-delay both;
+  animation: splash-rise $enter $stage-ease $stage-3-delay both;
 }
 
 .icon-logo {
@@ -299,7 +298,7 @@ $rise: 36PX;
   width: 164PX;
   height: auto;
   margin: 0 auto;
-  animation: splash-fade-up 0.9s $stage-ease $stage-4-delay both;
+  animation: splash-rise $enter $stage-ease $stage-4-delay both;
 }
 
 .icon-name {
@@ -309,7 +308,7 @@ $rise: 36PX;
   width: 93.7PX;
   height: auto;
   margin: 0 auto;
-  animation: splash-fade-in 0.7s $stage-ease $stage-5-delay both;
+  animation: splash-rise $enter $stage-ease $stage-5-delay both;
 }
 
 .splash-beian {
