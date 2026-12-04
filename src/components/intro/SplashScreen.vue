@@ -4,7 +4,6 @@
       v-if="visible"
       :key="playKey"
       class="splash-screen"
-      :class="{ 'splash-screen--mobile': isMobile }"
       role="dialog"
       aria-modal="true"
       aria-label="开屏"
@@ -80,16 +79,6 @@ import { ref, onMounted, onBeforeUnmount } from 'vue'
 
 const DURATION_MS = 2000
 
-function isMobileDevice() {
-  const ua = navigator.userAgent || navigator.vendor || ''
-  return /Android|webOS|iPhone|iPod|BlackBerry|IEMobile|Opera Mini|Mobile/i.test(ua)
-}
-
-const visible = ref(true)
-const playKey = ref(0)
-const isMobile = ref(isMobileDevice())
-let closeTimer = null
-
 function clearCloseTimer() {
   if (closeTimer !== null) {
     window.clearTimeout(closeTimer)
@@ -97,11 +86,19 @@ function clearCloseTimer() {
   }
 }
 
+const visible = ref(true)
+const playKey = ref(0)
+let closeTimer = null
+
+function hideSplash() {
+  visible.value = false
+}
+
 function scheduleClose() {
   clearCloseTimer()
   closeTimer = window.setTimeout(() => {
-    visible.value = false
     closeTimer = null
+    hideSplash()
   }, DURATION_MS)
 }
 
@@ -113,14 +110,12 @@ function startSplash() {
 }
 
 function onPageShow(e) {
-  // bfcache 恢复时组件不会重新 mount，需要手动重播开屏
   if (e.persisted) {
     startSplash()
   }
 }
 
 function onPrerenderingChange() {
-  // 地址栏历史/联想常会预渲染页面，计时与动画在后台已跑完；激活后再开播
   if (!document.prerendering) {
     startSplash()
   }
@@ -130,7 +125,6 @@ onMounted(() => {
   window.addEventListener('pageshow', onPageShow)
 
   if (document.prerendering) {
-    // 预渲染期间只遮罩，不启动关闭计时，等真正展示时再播动画
     document.addEventListener('prerenderingchange', onPrerenderingChange, {
       once: true
     })
@@ -331,20 +325,13 @@ $slide-distance: 56px;
       animation: splash-fade-in 0.7s $stage-ease $stage-5-delay both;
     }
   }
+}
 
-  &--mobile .icon-footer {
-    bottom: 400px;
-  }
-
-  &--mobile .splash-beian {
-    bottom: calc(20px + env(safe-area-inset-bottom));
-    gap: 10px;
-    font-size: 8px;
-  }
-
-  &--mobile .splash-beian__filing img {
-    width: 10px;
-    height: 11px;
+@media (prefers-reduced-motion: reduce) {
+  .splash-screen img {
+    animation: none;
+    opacity: 1;
+    transform: none;
   }
 }
 </style>

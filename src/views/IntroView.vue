@@ -6,7 +6,8 @@
       'intro-view--settled': wallSettled
     }"
   >
-    <SplashScreen />
+    <MobileSplashScreen v-if="isMobile" />
+    <SplashScreen v-else />
 
     <div
       class="intro-view__bg"
@@ -265,6 +266,8 @@
 <script setup>
 import { ref, reactive, computed, watch, onMounted, onBeforeUnmount, nextTick } from 'vue'
 import SplashScreen from '@/components/intro/SplashScreen.vue'
+import MobileSplashScreen from '@/components/mobile/SplashScreen.vue'
+import { isMobileDevice } from '@/utils/device'
 import letterO from '@/assets/images/home/0_grey.svg'
 import letterS from '@/assets/images/home/1_S.svg'
 import letterT from '@/assets/images/home/2_T.svg'
@@ -426,13 +429,9 @@ function getNavItemStyle(item, index) {
   }
 }
 
+const isMobile = isMobileDevice()
 const showMobileLandscapeTip = ref(false)
 let mobileTipDismissed = false
-
-function isMobileDevice() {
-  const ua = navigator.userAgent || navigator.vendor || ''
-  return /Android|webOS|iPhone|iPod|BlackBerry|IEMobile|Opera Mini|Mobile/i.test(ua)
-}
 
 function isPortraitOrientation() {
   return window.innerHeight >= window.innerWidth
